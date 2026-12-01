@@ -1,0 +1,41 @@
+erDiagram
+    CATEGORIA ||--o{ PRODUCTO : clasifica
+    PROVEEDOR o|--o{ PRODUCTO : abastece
+    PRODUCTO ||--o{ MOVIMIENTO_STOCK : registra
+    VENTA ||--|{ DETALLE_VENTA : contiene
+    PRODUCTO ||--o{ DETALLE_VENTA : referencia
+
+    CATEGORIA {
+        int id
+        string nombre
+    }
+    PROVEEDOR {
+        int id
+        string nombre
+    }
+    PRODUCTO {
+        int id
+        string codigo
+        string nombre
+        decimal stock
+        decimal stock_minimo
+    }
+    MOVIMIENTO_STOCK {
+        int id
+        string tipo
+        decimal cantidad
+        decimal stock_anterior
+        decimal stock_nuevo
+    }
+    VENTA {
+        int id
+        string numero
+        datetime fecha
+        decimal total
+    }
+    DETALLE_VENTA {
+        int id
+        decimal cantidad
+        decimal precio_unitario
+        decimal subtotal
+    }

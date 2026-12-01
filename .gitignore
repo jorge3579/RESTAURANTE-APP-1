@@ -76,3 +76,18 @@ output/apk-publicos-ngrok/
 # Capturas y estado del canal de WhatsApp (datos locales)
 tools/whatsapp/runtime/
 
+
+# ===== Proyecto Final (carpeta de trabajo acadÃ©mico) =====
+# CachÃ© de Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Archivos temporales de LibreOffice
+*.odg~
+.lock
+
+# Volcados temporales del navegador
+trabajo/Crashpad/
+**/Crashpad/

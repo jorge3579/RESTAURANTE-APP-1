@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="arquitectura_capas" name="arquitectura_capas">
+    <mxGraphModel dx="1414" dy="743" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="nav" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FDF2E9;strokeColor=#F4A261;fontSize=11;" value="Navegador" vertex="1">
+          <mxGeometry height="44" width="180" x="470" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="vista" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#2274A5;fontSize=10.5;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="&lt;b&gt;VISTA  ·  Presentación&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#2A9D8F&#39;&gt;Blazor Server + MudBlazor&lt;/font&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px&#39;&gt;Páginas .razor: Panel, Productos, Movimientos, Ventas, Reportes, Usuarios&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="840" x="140" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="controlador" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5F2;strokeColor=#2A9D8F;fontSize=10.5;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="&lt;b&gt;CONTROLADOR&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#2A9D8F&#39;&gt;Endpoints HTTP + handlers de componentes&lt;/font&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px&#39;&gt;ApiEndpoints.cs   ·   /auth/login   ·   /api/products   ·   /api/sales&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="840" x="140" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="servicio" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FDF2E9;strokeColor=#F4A261;fontSize=10.5;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="&lt;b&gt;SERVICIO  ·  Aplicación&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#2A9D8F&#39;&gt;InventoryService · ReportService · AuthService&lt;/font&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px&#39;&gt;Reglas de negocio, validaciones con FluentValidation y transacciones&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="840" x="140" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="modelo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FBE9E7;strokeColor=#E76F51;fontSize=10.5;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="&lt;b&gt;MODELO  ·  Dominio&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#2A9D8F&#39;&gt;Entidades + BaseEntity&lt;/font&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px&#39;&gt;Product · Category · Supplier · StockMovement · Sale · SaleDetail&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="840" x="140" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="persistencia" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEFF2;strokeColor=#8FA3B0;fontSize=10.5;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;" value="&lt;b&gt;PERSISTENCIA&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#2A9D8F&#39;&gt;ApplicationDbContext (EF Core + Pomelo)&lt;/font&gt;&lt;br&gt;&lt;font style=&#39;font-size:9px&#39;&gt;MariaDB: tablas operativas   ·   MongoDB: usuarios y roles&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="840" x="140" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="nav" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#2A9D8F;strokeWidth=1.8;fontSize=9;endArrow=classic;" target="vista" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="vista" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#2A9D8F;strokeWidth=1.8;fontSize=9;endArrow=classic;" target="controlador" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="controlador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#2A9D8F;strokeWidth=1.8;fontSize=9;endArrow=classic;" target="servicio" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="servicio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#2A9D8F;strokeWidth=1.8;fontSize=9;endArrow=classic;" target="modelo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="modelo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;strokeColor=#2A9D8F;strokeWidth=1.8;fontSize=9;endArrow=classic;" target="persistencia" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

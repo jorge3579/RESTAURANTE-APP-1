@@ -1,0 +1,114 @@
+classDiagram
+    direction LR
+
+    class BaseEntity {
+        <<abstract>>
+        +int Id
+        +bool IsDeleted
+        +DateTime DeletedAt
+        +DateTime CreatedAt
+        +DateTime UpdatedAt
+    }
+    class Category {
+        +string Name
+        +string Description
+        +ICollection~Product~ Products
+    }
+    class Supplier {
+        +string Name
+        +string ContactName
+        +string Phone
+        +string Email
+        +string Address
+        +ICollection~Product~ Products
+    }
+    class Product {
+        +string Code
+        +string Name
+        +int CategoryId
+        +int SupplierId
+        +decimal Price
+        +decimal Cost
+        +decimal Stock
+        +decimal MinStock
+        +string Unit
+    }
+    class StockMovement {
+        +int ProductId
+        +MovementType MovementType
+        +decimal Quantity
+        +decimal PreviousStock
+        +decimal NewStock
+        +string UserId
+    }
+    class Sale {
+        +string SaleNumber
+        +DateTime SaleDate
+        +decimal TotalAmount
+        +string UserId
+        +ICollection~SaleDetail~ Details
+    }
+    class SaleDetail {
+        +int SaleId
+        +int ProductId
+        +decimal Quantity
+        +decimal UnitPrice
+        +decimal SubTotal
+    }
+    class IInventoryService {
+        <<interface>>
+        +GetProductsAsync()
+        +SaveProductAsync()
+        +ChangeStockAsync()
+        +CreateSaleAsync()
+        +GetDashboardAsync()
+    }
+    class InventoryService {
+        -ApplicationDbContext db
+        +GetProductsAsync()
+        +SaveProductAsync()
+        +ChangeStockAsync()
+        +CreateSaleAsync()
+    }
+    class IReportService {
+        <<interface>>
+        +SalesPdfAsync()
+        +InventoryPdfAsync()
+        +SalesExcelAsync()
+        +InventoryExcelAsync()
+    }
+    class ReportService {
+        -ApplicationDbContext db
+        +SalesPdfAsync()
+        +InventoryPdfAsync()
+        +SalesExcelAsync()
+        +InventoryExcelAsync()
+    }
+    class ApplicationDbContext {
+        +DbSet~Category~ Categories
+        +DbSet~Supplier~ Suppliers
+        +DbSet~Product~ Products
+        +DbSet~StockMovement~ StockMovements
+        +DbSet~Sale~ Sales
+        +DbSet~SaleDetail~ SaleDetails
+        +SaveChangesAsync()
+    }
+
+    BaseEntity <|-- Category
+    BaseEntity <|-- Supplier
+    BaseEntity <|-- Product
+    BaseEntity <|-- StockMovement
+    BaseEntity <|-- Sale
+    BaseEntity <|-- SaleDetail
+    Category "1" --> "0..*" Product
+    Supplier "0..1" --> "0..*" Product
+    Product "1" --> "0..*" StockMovement
+    Sale "1" *-- "1..*" SaleDetail
+    Product "1" --> "0..*" SaleDetail
+    IInventoryService <|.. InventoryService
+    IReportService <|.. ReportService
+    InventoryService --> ApplicationDbContext
+    ReportService --> ApplicationDbContext
+    ApplicationDbContext --> Category
+    ApplicationDbContext --> Product
+    ApplicationDbContext --> Sale

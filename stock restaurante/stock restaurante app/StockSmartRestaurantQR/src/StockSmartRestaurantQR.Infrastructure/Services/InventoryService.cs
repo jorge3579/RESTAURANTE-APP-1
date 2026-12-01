@@ -98,20 +98,26 @@ public sealed class InventoryService(ApplicationDbContext db) : IInventoryServic
     public async Task<OperationResult<StockMovementDto>> ChangeStockAsync(StockChangeRequest request, string userId, CancellationToken cancellationToken = default)
     {
         if (request.Quantity <= 0) return OperationResult<StockMovementDto>.Fail("La cantidad debe ser mayor que cero.");
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var product = await db.Products.FirstOrDefaultAsync(x => x.Id == request.ProductId, cancellationToken);
-        if (product is null) return OperationResult<StockMovementDto>.Fail("Producto no encontrado.");
-        var previous = product.Stock;
-        var delta = request.MovementType == MovementType.Entry ? request.Quantity : -request.Quantity;
-        if (request.MovementType == MovementType.Adjustment) delta = request.Quantity - product.Stock;
-        if (product.Stock + delta < 0) return OperationResult<StockMovementDto>.Fail("Stock insuficiente.");
-        product.Stock += delta;
-        var movement = new StockMovement { ProductId = product.Id, MovementType = request.MovementType, Quantity = request.Quantity,
-            PreviousStock = previous, NewStock = product.Stock, Reference = request.Reference, UserId = userId, Notes = request.Notes };
-        db.StockMovements.Add(movement);
-        await db.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken);
-        await AuditAsync(userId, "StockChange", nameof(Product), product.Id.ToString(), request, cancellationToken);
-        return OperationResult<StockMovementDto>.Ok(MapMovement(movement, product.Name));
+        // EF Core no permite transacciones iniciadas por el usuario cuando la estrategia de ejecución
+        // reintenta (EnableRetryOnFailure). Se ejecuta todo dentro de la estrategia.
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+            var product = await db.Products.FirstOrDefaultAsync(x => x.Id == request.ProductId, cancellationToken);
+            if (product is null) return OperationResult<StockMovementDto>.Fail("Producto no encontrado.");
+            var previous = product.Stock;
+            var delta = request.MovementType == MovementType.Entry ? request.Quantity : -request.Quantity;
+            if (request.MovementType == MovementType.Adjustment) delta = request.Quantity - product.Stock;
+            if (product.Stock + delta < 0) return OperationResult<StockMovementDto>.Fail("Stock insuficiente.");
+            product.Stock += delta;
+            var movement = new StockMovement { ProductId = product.Id, MovementType = request.MovementType, Quantity = request.Quantity,
+                PreviousStock = previous, NewStock = product.Stock, Reference = request.Reference, UserId = userId, Notes = request.Notes };
+            db.StockMovements.Add(movement);
+            await db.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken);
+            await AuditAsync(userId, "StockChange", nameof(Product), product.Id.ToString(), request, cancellationToken);
+            return OperationResult<StockMovementDto>.Ok(MapMovement(movement, product.Name));
+        });
     }
 
     public async Task<PagedResult<StockMovementDto>> GetMovementsAsync(int? productId, int page, int pageSize, CancellationToken cancellationToken = default)
@@ -134,29 +140,35 @@ public sealed class InventoryService(ApplicationDbContext db) : IInventoryServic
                 .FirstOrDefaultAsync(x => x.ExternalReference == request.ExternalReference, cancellationToken);
             if (existing is not null) return OperationResult<SaleDto>.Ok(MapSale(existing));
         }
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var ids = request.Items.Select(x => x.ProductId).Distinct().ToList();
-        var products = await db.Products.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, cancellationToken);
-        if (products.Count != ids.Count) return OperationResult<SaleDto>.Fail("Uno o más productos no existen.");
-        foreach (var item in request.Items)
-            if (item.Quantity <= 0 || products[item.ProductId].Stock < item.Quantity)
-                return OperationResult<SaleDto>.Fail($"Stock insuficiente para {products[item.ProductId].Name}.");
-
-        var sale = new Sale { SaleNumber = $"V-{DateTime.UtcNow:yyyyMMddHHmmss}-{Random.Shared.Next(1000, 9999)}", UserId = userId,
-            CustomerName = request.CustomerName?.Trim(), Notes = request.Notes?.Trim(), ExternalReference = request.ExternalReference?.Trim() };
-        foreach (var item in request.Items)
+        // EF Core no permite transacciones iniciadas por el usuario cuando la estrategia de ejecución
+        // reintenta (EnableRetryOnFailure). Se ejecuta toda la venta dentro de la estrategia.
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            var product = products[item.ProductId]; var previous = product.Stock; product.Stock -= item.Quantity;
-            var subtotal = Math.Round(product.Price * item.Quantity, 2);
-            sale.Details.Add(new SaleDetail { ProductId = product.Id, Quantity = item.Quantity, UnitPrice = product.Price, SubTotal = subtotal });
-            db.StockMovements.Add(new StockMovement { ProductId = product.Id, MovementType = MovementType.Sale,
-                Quantity = item.Quantity, PreviousStock = previous, NewStock = product.Stock, Reference = sale.SaleNumber, UserId = userId, Notes = "Venta" });
-        }
-        sale.TotalAmount = sale.Details.Sum(x => x.SubTotal); db.Sales.Add(sale);
-        await db.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken);
-        await AuditAsync(userId, "Create", nameof(Sale), sale.Id.ToString(), new { sale.SaleNumber, sale.TotalAmount }, cancellationToken);
-        sale.Details.ToList().ForEach(x => x.Product = products[x.ProductId]);
-        return OperationResult<SaleDto>.Ok(MapSale(sale));
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+            var ids = request.Items.Select(x => x.ProductId).Distinct().ToList();
+            var products = await db.Products.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, cancellationToken);
+            if (products.Count != ids.Count) return OperationResult<SaleDto>.Fail("Uno o más productos no existen.");
+            foreach (var item in request.Items)
+                if (item.Quantity <= 0 || products[item.ProductId].Stock < item.Quantity)
+                    return OperationResult<SaleDto>.Fail($"Stock insuficiente para {products[item.ProductId].Name}.");
+
+            var sale = new Sale { SaleNumber = $"V-{DateTime.UtcNow:yyyyMMddHHmmss}-{Random.Shared.Next(1000, 9999)}", UserId = userId,
+                CustomerName = request.CustomerName?.Trim(), Notes = request.Notes?.Trim(), ExternalReference = request.ExternalReference?.Trim() };
+            foreach (var item in request.Items)
+            {
+                var product = products[item.ProductId]; var previous = product.Stock; product.Stock -= item.Quantity;
+                var subtotal = Math.Round(product.Price * item.Quantity, 2);
+                sale.Details.Add(new SaleDetail { ProductId = product.Id, Quantity = item.Quantity, UnitPrice = product.Price, SubTotal = subtotal });
+                db.StockMovements.Add(new StockMovement { ProductId = product.Id, MovementType = MovementType.Sale,
+                    Quantity = item.Quantity, PreviousStock = previous, NewStock = product.Stock, Reference = sale.SaleNumber, UserId = userId, Notes = "Venta" });
+            }
+            sale.TotalAmount = sale.Details.Sum(x => x.SubTotal); db.Sales.Add(sale);
+            await db.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken);
+            await AuditAsync(userId, "Create", nameof(Sale), sale.Id.ToString(), new { sale.SaleNumber, sale.TotalAmount }, cancellationToken);
+            sale.Details.ToList().ForEach(x => x.Product = products[x.ProductId]);
+            return OperationResult<SaleDto>.Ok(MapSale(sale));
+        });
     }
 
     public async Task<PagedResult<SaleDto>> GetSalesAsync(DateTime? from, DateTime? to, int page, int pageSize, CancellationToken cancellationToken = default)

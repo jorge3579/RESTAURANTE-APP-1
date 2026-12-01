@@ -1,0 +1,70 @@
+erDiagram
+    CATEGORIES ||--o{ PRODUCTS : CategoryId
+    SUPPLIERS o|--o{ PRODUCTS : SupplierId
+    PRODUCTS ||--o{ STOCKMOVEMENTS : ProductId
+    SALES ||--|{ SALEDETAILS : SaleId
+    PRODUCTS ||--o{ SALEDETAILS : ProductId
+
+    CATEGORIES {
+        int Id PK
+        varchar Name UK
+        text Description
+        boolean IsDeleted
+        datetime CreatedAt
+        datetime UpdatedAt
+    }
+    SUPPLIERS {
+        int Id PK
+        varchar Name
+        varchar ContactName
+        varchar Phone
+        varchar Email
+        varchar Address
+        boolean IsDeleted
+    }
+    PRODUCTS {
+        int Id PK
+        varchar Code UK
+        varchar Name
+        int CategoryId FK
+        int SupplierId FK
+        decimal Price
+        decimal Cost
+        decimal Stock
+        decimal MinStock
+        varchar Unit
+        varchar ImagePath
+        boolean IsDeleted
+    }
+    STOCKMOVEMENTS {
+        int Id PK
+        int ProductId FK
+        int MovementType
+        decimal Quantity
+        decimal PreviousStock
+        decimal NewStock
+        varchar Reference
+        varchar UserId
+        text Notes
+        datetime CreatedAt
+    }
+    SALES {
+        int Id PK
+        varchar SaleNumber UK
+        datetime SaleDate
+        decimal TotalAmount
+        varchar UserId
+        varchar CustomerName
+        text Notes
+        varchar ExternalReference UK
+        boolean IsDeleted
+    }
+    SALEDETAILS {
+        int Id PK
+        int SaleId FK
+        int ProductId FK
+        decimal Quantity
+        decimal UnitPrice
+        decimal SubTotal
+        boolean IsDeleted
+    }

@@ -1,0 +1,16 @@
+flowchart LR
+    U[Usuario en navegador] --> V[Presentación\nBlazor Server y MudBlazor]
+    V --> A[Aplicación\nInterfaces DTO validaciones]
+    A --> I[Infraestructura\nServicios EF Core reportes autenticación]
+    I --> D[Dominio\nEntidades y reglas]
+    I --> M[(MariaDB\noperación)]
+    I --> G[(MongoDB\nusuarios y roles)]
+    V --> E[Endpoints HTTP]
+    E --> A
+
+    classDef user fill:#eef5fb,stroke:#2274a5,color:#17324d;
+    classDef layer fill:#f7f9fb,stroke:#2a9d8f,color:#17324d;
+    classDef data fill:#fff7ed,stroke:#f4a261,color:#17324d;
+    class U user;
+    class V,A,I,D,E layer;
+    class M,G data;
